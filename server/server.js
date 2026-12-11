@@ -29,22 +29,22 @@ const app = express();
 const server = http.createServer(app);
 
 const PORT = process.env.PORT || 5000;
-const CLIENT_URL = process.env.CLIENT_URL || '*';
+const CLIENT_URL = process.env.CLIENT_URL ? process.env.CLIENT_URL.replace(/\/+$/, '') : '';
 
-// Socket.io setup with permissive CORS for phone and local network access
+const corsOptions = {
+  origin: CLIENT_URL ? [CLIENT_URL, 'http://localhost:5173'] : '*',
+  methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+  credentials: true
+};
+
+// Socket.io setup with CORS for production client + local network access
 const io = new Server(server, {
-  cors: {
-    origin: '*',
-    methods: ['GET', 'POST', 'PATCH', 'DELETE']
-  }
+  cors: corsOptions
 });
 app.set('io', io);
 
 // Middleware
-app.use(cors({
-  origin: '*',
-  credentials: true
-}));
+app.use(cors(corsOptions));
 app.use(express.json());
 
 // Request logging for debugging

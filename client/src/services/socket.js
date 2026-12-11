@@ -6,9 +6,12 @@ let socket = null;
 export function getSocket() {
   if (!socket) {
     const token = localStorage.getItem('beeline_token');
-    const socketUrl = window.location.hostname === 'localhost'
-      ? '/'
-      : `http://${window.location.hostname}:5000`;
+    const rawApiUrl = import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace(/\/+$/, '') : '';
+    const socketUrl = rawApiUrl
+      ? rawApiUrl
+      : (window.location.hostname === 'localhost'
+        ? '/'
+        : `http://${window.location.hostname}:5000`);
     socket = io(socketUrl, {
       auth: { token },
       transports: ['websocket', 'polling'],

@@ -1,8 +1,10 @@
 import axios from 'axios';
 
-// Dynamic LAN URL: phones on Wi-Fi connect directly to port 5000; localhost uses Vite proxy
-const API_BASE_URL = import.meta.env.VITE_API_URL ||
-  (window.location.hostname === 'localhost'
+// Dynamic URL: prioritize VITE_API_URL (stripped of trailing slash) in production, else local LAN / Vite proxy
+const rawApiUrl = import.meta.env.VITE_API_URL ? import.meta.env.VITE_API_URL.replace(/\/+$/, '') : '';
+const API_BASE_URL = rawApiUrl
+  ? `${rawApiUrl}/api`
+  : (window.location.hostname === 'localhost'
     ? '/api'
     : `http://${window.location.hostname}:5000/api`);
 
